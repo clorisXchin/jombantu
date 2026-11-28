@@ -166,10 +166,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen bg-background text-foreground">
         <Navbar />
-        <main>
+        <main className="pb-28 md:pb-0">
           <Outlet />
         </main>
-        <Toaster theme="dark" position="bottom-right" />
+        <Toaster theme="light" position="bottom-right" />
       </div>
     </QueryClientProvider>
   );

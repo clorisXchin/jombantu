@@ -43,8 +43,8 @@ function MapDiscoveryHome() {
     filteredNgos.find((n) => n.slug === selectedSlug) ?? filteredNgos[0] ?? SUBANG_NGOS[0]!;
 
   return (
-    <div className="surface-glow">
-      <section className="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 lg:px-8">
+    <div>
+      <section className="mx-auto max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

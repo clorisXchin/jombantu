@@ -16,3 +16,7 @@
 - [x] Build Volunteer Auth (`/auth`) and Password Reset (`/reset-password`) pages
 - [x] Add unit tests for core domain rules (`src/test/hulur-domain.test.ts` — 6/6 passing)
 - [x] Inspect live app end-to-end in Playwright (map, 20 NGOs, shift booking, calendar, NGO portal & report dashboard, Claude AI needs parser)
+- [ ] Replace Obsidian/Electric Blue styling with a gradient-free orange, brown, and beige design system
+- [ ] Add a mobile app-style bottom navigation and translucent mobile controls
+- [ ] Show two compact NGO cards per row on mobile while retaining three columns on desktop
+- [ ] Verify mobile and desktop layouts in the live preview and run existing tests
