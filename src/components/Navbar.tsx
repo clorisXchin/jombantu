@@ -89,15 +89,19 @@ export function Navbar() {
             )}
           </div>
 
-          <Button asChild variant="outline" size="icon" className="rounded-full bg-card/70 md:hidden">
-            <Link
-              to={identity.user ? accountPath : "/auth"}
-              search={identity.user ? undefined : { next: undefined }}
-              aria-label={identity.user ? "Open my account" : "Volunteer login"}
-            >
-              {identity.isNgo ? <Building2 className="h-4 w-4" /> : <User className="h-4 w-4" />}
-            </Link>
-          </Button>
+          {identity.user ? (
+            <Button asChild variant="outline" size="icon" className="rounded-full bg-card/70 md:hidden">
+              <Link to={accountPath} aria-label="Open my account">
+                {identity.isNgo ? <Building2 className="h-4 w-4" /> : <User className="h-4 w-4" />}
+              </Link>
+            </Button>
+          ) : (
+            <Button asChild variant="outline" size="icon" className="rounded-full bg-card/70 md:hidden">
+              <Link to="/auth" search={{ next: undefined }} aria-label="Volunteer login">
+                <User className="h-4 w-4" />
+              </Link>
+            </Button>
+          )}
         </div>
       </header>
 
