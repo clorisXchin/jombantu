@@ -15,4 +15,4 @@
 - [x] Build NGO-Only Report & Tracking Dashboard (`/ngo-dashboard`) with Recharts analytics, donation receipt confirmation, CSV export, and Claude AI tools
 - [x] Build Volunteer Auth (`/auth`) and Password Reset (`/reset-password`) pages
 - [x] Add unit tests for core domain rules (`src/test/hulur-domain.test.ts` — 6/6 passing)
-- [ ] Inspect live app end-to-end in Playwright (map, 20 NGOs, shift booking, calendar, NGO portal & report dashboard)
+- [x] Inspect live app end-to-end in Playwright (map, 20 NGOs, shift booking, calendar, NGO portal & report dashboard, Claude AI needs parser)

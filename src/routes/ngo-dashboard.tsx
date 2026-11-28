@@ -13,7 +13,16 @@ import {
   Users,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { toast } from "sonner";
 
 import { NgoClaudeTools } from "@/components/NgoClaudeTools";
@@ -359,23 +368,24 @@ function NgoDashboardPage() {
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={metrics.chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }}
+                      tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                     />
-                    <YAxis tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} />
+                    <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "var(--color-popover)",
-                        border: "1px solid var(--color-border)",
+                        backgroundColor: "var(--popover)",
+                        border: "1px solid var(--border)",
                         borderRadius: "8px",
                         fontSize: "12px",
                       }}
                     />
-                    <Bar dataKey="Needed" fill="var(--color-chart-3)" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Pledged" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Received" fill="var(--color-chart-4)" radius={[4, 4, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
+                    <Bar dataKey="Needed" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Pledged" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Received" fill="var(--chart-4)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
