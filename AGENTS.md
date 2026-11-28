@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture Decisions
+
+- **NGO catalog and live data split**: Static directory metadata for the 20 Subang Jaya NGOs lives in `src/data/subang-ngos.ts` with local bundled imagery, while mutable shift bookings, live wishlists, pledges, and NGO organization registrations live in Lovable Cloud tables — keeps map and directory instant on first paint while persisting real volunteer and donation state.
+- **Role-gated NGO portal and dashboard**: Roles live in `public.user_roles` (checked via `has_role` security-definer function) and NGO registration runs through `registerNgoPortalAccount` server function — prevents client-side privilege escalation while enforcing NGO-only access to the report dashboard.
+- **Claude via Lovable AI Gateway**: All Claude Sonnet 5.5 calls (`parseWhatsAppNeedsWithClaude`, `draftImpactReportWithClaude`) execute inside `createServerFn` handlers with `@lovable.dev/ai-gateway` and require verified `'ngo'` role — keeps gateway credentials server-only and restricts AI operations to registered NGOs.

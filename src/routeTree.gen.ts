@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as NgoDashboardRouteImport } from './routes/ngo-dashboard'
+import { Route as NgoPortalRouteImport } from './routes/ngo-portal'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as NgosIndexRouteImport } from './routes/ngos.index'
+import { Route as NgosSlugIndexRouteImport } from './routes/ngos.$slug.index'
+import { Route as NgosSlugBookRouteImport } from './routes/ngos.$slug_.book'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NgoDashboardRoute = NgoDashboardRouteImport.update({
+  id: '/ngo-dashboard',
+  path: '/ngo-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NgoPortalRoute = NgoPortalRouteImport.update({
+  id: '/ngo-portal',
+  path: '/ngo-portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NgosIndexRoute = NgosIndexRouteImport.update({
+  id: '/ngos/',
+  path: '/ngos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NgosSlugIndexRoute = NgosSlugIndexRouteImport.update({
+  id: '/ngos/$slug/',
+  path: '/ngos/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NgosSlugBookRoute = NgosSlugBookRouteImport.update({
+  id: '/ngos/$slug_/book',
+  path: '/ngos/$slug/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/calendar': typeof CalendarRoute
+  '/ngo-dashboard': typeof NgoDashboardRoute
+  '/ngo-portal': typeof NgoPortalRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/ngos/': typeof NgosIndexRoute
+  '/ngos/$slug/book': typeof NgosSlugBookRoute
+  '/ngos/$slug/': typeof NgosSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/calendar': typeof CalendarRoute
+  '/ngo-dashboard': typeof NgoDashboardRoute
+  '/ngo-portal': typeof NgoPortalRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/ngos': typeof NgosIndexRoute
+  '/ngos/$slug/book': typeof NgosSlugBookRoute
+  '/ngos/$slug': typeof NgosSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/calendar': typeof CalendarRoute
+  '/ngo-dashboard': typeof NgoDashboardRoute
+  '/ngo-portal': typeof NgoPortalRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/ngos/': typeof NgosIndexRoute
+  '/ngos/$slug_/book': typeof NgosSlugBookRoute
+  '/ngos/$slug/': typeof NgosSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/calendar'
+    | '/ngo-dashboard'
+    | '/ngo-portal'
+    | '/reset-password'
+    | '/ngos/'
+    | '/ngos/$slug/book'
+    | '/ngos/$slug/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/calendar'
+    | '/ngo-dashboard'
+    | '/ngo-portal'
+    | '/reset-password'
+    | '/ngos'
+    | '/ngos/$slug/book'
+    | '/ngos/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/calendar'
+    | '/ngo-dashboard'
+    | '/ngo-portal'
+    | '/reset-password'
+    | '/ngos/'
+    | '/ngos/$slug_/book'
+    | '/ngos/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  CalendarRoute: typeof CalendarRoute
+  NgoDashboardRoute: typeof NgoDashboardRoute
+  NgoPortalRoute: typeof NgoPortalRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  NgosIndexRoute: typeof NgosIndexRoute
+  NgosSlugBookRoute: typeof NgosSlugBookRoute
+  NgosSlugIndexRoute: typeof NgosSlugIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ngo-dashboard': {
+      id: '/ngo-dashboard'
+      path: '/ngo-dashboard'
+      fullPath: '/ngo-dashboard'
+      preLoaderRoute: typeof NgoDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ngo-portal': {
+      id: '/ngo-portal'
+      path: '/ngo-portal'
+      fullPath: '/ngo-portal'
+      preLoaderRoute: typeof NgoPortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ngos/': {
+      id: '/ngos/'
+      path: '/ngos'
+      fullPath: '/ngos/'
+      preLoaderRoute: typeof NgosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ngos/$slug/': {
+      id: '/ngos/$slug/'
+      path: '/ngos/$slug'
+      fullPath: '/ngos/$slug/'
+      preLoaderRoute: typeof NgosSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ngos/$slug_/book': {
+      id: '/ngos/$slug_/book'
+      path: '/ngos/$slug/book'
+      fullPath: '/ngos/$slug/book'
+      preLoaderRoute: typeof NgosSlugBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  CalendarRoute: CalendarRoute,
+  NgoDashboardRoute: NgoDashboardRoute,
+  NgoPortalRoute: NgoPortalRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  NgosIndexRoute: NgosIndexRoute,
+  NgosSlugBookRoute: NgosSlugBookRoute,
+  NgosSlugIndexRoute: NgosSlugIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
