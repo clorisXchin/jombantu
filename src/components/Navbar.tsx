@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Building2, Calendar, Compass, LogOut, MapPin, ShieldCheck, User } from "lucide-react";
+import { Building2, Calendar, Compass, HandHeart, LogOut, MapPin, ShieldCheck, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { to: "/", label: "Map", mobileLabel: "Home", icon: MapPin },
+  { to: "/slots", label: "Volunteer slots", mobileLabel: "Slots", icon: HandHeart },
   { to: "/ngos", label: "Subang NGOs", mobileLabel: "NGOs", icon: Compass },
   { to: "/calendar", label: "My Calendar", mobileLabel: "Calendar", icon: Calendar },
   { to: "/ngo-dashboard", label: "NGO Reports", mobileLabel: "NGO", icon: ShieldCheck },
@@ -106,7 +107,7 @@ export function Navbar() {
       </header>
 
       <nav
-        className="fixed inset-x-3 bottom-3 z-50 grid grid-cols-4 rounded-2xl border border-border/80 bg-card/90 p-1.5 shadow-lg backdrop-blur-xl md:hidden"
+        className="fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-2xl border border-border/80 bg-card/90 p-1.5 shadow-lg backdrop-blur-xl md:hidden"
         aria-label="Mobile navigation"
       >
         {NAV_ITEMS.map(({ to, mobileLabel, icon: Icon }) => {

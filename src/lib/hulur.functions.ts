@@ -29,7 +29,7 @@ function createServerPublicSupabase() {
 }
 
 export const getPublicWishlistByNgo = createServerFn({ method: "GET" })
-  .inputValidator((data: { ngoSlug: string }) =>
+  .validator((data: { ngoSlug: string }) =>
     z.object({ ngoSlug: z.string().min(1).max(120) }).parse(data),
   )
   .handler(async ({ data }) => {
@@ -74,7 +74,7 @@ const ngoRegistrationSchema = z.object({
 
 export const registerNgoPortalAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: z.input<typeof ngoRegistrationSchema>) =>
+  .validator((data: z.input<typeof ngoRegistrationSchema>) =>
     ngoRegistrationSchema.parse(data),
   )
   .handler(async ({ data, context }) => {
@@ -159,7 +159,7 @@ function extractClaudeText(
 
 export const parseWhatsAppNeedsWithClaude = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { rawMessage: string; ngoName: string }) =>
+  .validator((data: { rawMessage: string; ngoName: string }) =>
     z
       .object({
         rawMessage: z.string().trim().min(5, "Paste a needs message first").max(3000),
@@ -210,7 +210,7 @@ export const parseWhatsAppNeedsWithClaude = createServerFn({ method: "POST" })
 
 export const draftImpactReportWithClaude = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     (data: {
       ngoName: string;
       clbgId: string;

@@ -1,27 +1,30 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, CalendarCheck, Clock, MapPin } from "lucide-react";
+import { ArrowRight, CalendarCheck, Clock, MapPin } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { SampleBadge } from "@/components/SampleBadge";
+import { SlotCard, SlotGridSkeleton } from "@/components/SlotCard";
 import { SubangNgoMap } from "@/components/SubangNgoMap";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NGO_CATEGORIES, SUBANG_NGOS, type NgoCategory, type SubangNgo } from "@/data/subang-ngos";
+import { useUpcomingSlots } from "@/lib/telegram-slots";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Hulur — Subang Jaya NGO Map & Verified Volunteering" },
+      { title: "Hulur — Subang Jaya NGO Map & Volunteering" },
       {
         name: "description",
         content:
-          "Explore 20 verified NGOs across Subang Jaya on an interactive map, book 1–2 hour volunteer slots, and donate exact items needed.",
+          "Explore 20 sample NGOs across Subang Jaya on an interactive map, book 1–2 hour volunteer slots, and donate exact items needed.",
       },
-      { property: "og:title", content: "Hulur — Subang Jaya NGO Map & Verified Volunteering" },
+      { property: "og:title", content: "Hulur — Subang Jaya NGO Map & Volunteering" },
       {
         property: "og:description",
         content:
-          "Explore 20 verified NGOs across Subang Jaya on an interactive map and book verified volunteer shifts.",
+          "Explore 20 sample NGOs across Subang Jaya on an interactive map and book volunteer shifts.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,7 +56,7 @@ function MapDiscoveryHome() {
         >
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-[0.2em] text-primary uppercase">
-              Subang Jaya · 20 Verified NGOs
+              Subang Jaya · 20 sample NGOs (demo)
             </p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
               Volunteer nearby. Give exactly what is needed.
@@ -137,7 +140,7 @@ function MapDiscoveryHome() {
                   <h2 className="text-lg font-semibold tracking-tight text-foreground">
                     {activeNgo.name}
                   </h2>
-                  <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                  <SampleBadge className="mt-1" />
                 </div>
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5 text-primary" />
@@ -195,6 +198,51 @@ function MapDiscoveryHome() {
           </div>
         </motion.div>
       </section>
+
+      <LiveSlotsSection />
     </div>
+  );
+}
+
+function LiveSlotsSection() {
+  const { data: slots, isLoading, isError } = useUpcomingSlots(undefined, 6);
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8" aria-labelledby="live-slots-heading">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium tracking-[0.2em] text-primary uppercase">Posted via Telegram</p>
+          <h2 id="live-slots-heading" className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+            Live volunteer slots
+          </h2>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/slots">
+            See all
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mt-5">
+        {isLoading ? (
+          <SlotGridSkeleton count={3} />
+        ) : isError ? (
+          <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+            We couldn't load volunteer slots right now. Please try again soon.
+          </p>
+        ) : !slots?.length ? (
+          <p className="rounded-xl border border-dashed border-border bg-card p-6 text-center text-sm text-muted-foreground">
+            No volunteer slots yet. Check back soon.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {slots.map((slot) => (
+              <SlotCard key={slot.id} slot={slot} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

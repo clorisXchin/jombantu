@@ -6,6 +6,7 @@ import { Building2, CheckCircle2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { TelegramPostingGuide } from "@/components/TelegramPostingGuide";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -214,6 +215,7 @@ function NgoPortalPage() {
         <Button asChild size="lg" className="mt-6 shadow-accent">
           <Link to="/ngo-dashboard">Open NGO Report Dashboard</Link>
         </Button>
+        <TelegramPostingGuide className="mt-10" />
       </section>
     );
   }
@@ -454,6 +456,8 @@ function NgoPortalPage() {
           </Tabs>
         )}
       </motion.div>
+
+      <TelegramPostingGuide className="mt-6" />
     </section>
   );
 }

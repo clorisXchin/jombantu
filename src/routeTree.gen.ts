@@ -16,6 +16,8 @@ import { Route as NgoDashboardRouteImport } from './routes/ngo-dashboard'
 import { Route as NgoPortalRouteImport } from './routes/ngo-portal'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as NgosIndexRouteImport } from './routes/ngos.index'
+import { Route as SlotsIndexRouteImport } from './routes/slots.index'
+import { Route as SlotsIdRouteImport } from './routes/slots.$id'
 import { Route as NgosSlugIndexRouteImport } from './routes/ngos.$slug.index'
 import { Route as NgosSlugBookRouteImport } from './routes/ngos.$slug_.book'
 
@@ -54,6 +56,16 @@ const NgosIndexRoute = NgosIndexRouteImport.update({
   path: '/ngos/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SlotsIndexRoute = SlotsIndexRouteImport.update({
+  id: '/slots/',
+  path: '/slots/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlotsIdRoute = SlotsIdRouteImport.update({
+  id: '/slots/$id',
+  path: '/slots/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NgosSlugIndexRoute = NgosSlugIndexRouteImport.update({
   id: '/ngos/$slug/',
   path: '/ngos/$slug/',
@@ -72,7 +84,9 @@ export interface FileRoutesByFullPath {
   '/ngo-dashboard': typeof NgoDashboardRoute
   '/ngo-portal': typeof NgoPortalRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/slots/$id': typeof SlotsIdRoute
   '/ngos/': typeof NgosIndexRoute
+  '/slots/': typeof SlotsIndexRoute
   '/ngos/$slug/book': typeof NgosSlugBookRoute
   '/ngos/$slug/': typeof NgosSlugIndexRoute
 }
@@ -83,7 +97,9 @@ export interface FileRoutesByTo {
   '/ngo-dashboard': typeof NgoDashboardRoute
   '/ngo-portal': typeof NgoPortalRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/slots/$id': typeof SlotsIdRoute
   '/ngos': typeof NgosIndexRoute
+  '/slots': typeof SlotsIndexRoute
   '/ngos/$slug/book': typeof NgosSlugBookRoute
   '/ngos/$slug': typeof NgosSlugIndexRoute
 }
@@ -95,7 +111,9 @@ export interface FileRoutesById {
   '/ngo-dashboard': typeof NgoDashboardRoute
   '/ngo-portal': typeof NgoPortalRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/slots/$id': typeof SlotsIdRoute
   '/ngos/': typeof NgosIndexRoute
+  '/slots/': typeof SlotsIndexRoute
   '/ngos/$slug_/book': typeof NgosSlugBookRoute
   '/ngos/$slug/': typeof NgosSlugIndexRoute
 }
@@ -108,7 +126,9 @@ export interface FileRouteTypes {
     | '/ngo-dashboard'
     | '/ngo-portal'
     | '/reset-password'
+    | '/slots/$id'
     | '/ngos/'
+    | '/slots/'
     | '/ngos/$slug/book'
     | '/ngos/$slug/'
   fileRoutesByTo: FileRoutesByTo
@@ -119,7 +139,9 @@ export interface FileRouteTypes {
     | '/ngo-dashboard'
     | '/ngo-portal'
     | '/reset-password'
+    | '/slots/$id'
     | '/ngos'
+    | '/slots'
     | '/ngos/$slug/book'
     | '/ngos/$slug'
   id:
@@ -130,7 +152,9 @@ export interface FileRouteTypes {
     | '/ngo-dashboard'
     | '/ngo-portal'
     | '/reset-password'
+    | '/slots/$id'
     | '/ngos/'
+    | '/slots/'
     | '/ngos/$slug_/book'
     | '/ngos/$slug/'
   fileRoutesById: FileRoutesById
@@ -142,7 +166,9 @@ export interface RootRouteChildren {
   NgoDashboardRoute: typeof NgoDashboardRoute
   NgoPortalRoute: typeof NgoPortalRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SlotsIdRoute: typeof SlotsIdRoute
   NgosIndexRoute: typeof NgosIndexRoute
+  SlotsIndexRoute: typeof SlotsIndexRoute
   NgosSlugBookRoute: typeof NgosSlugBookRoute
   NgosSlugIndexRoute: typeof NgosSlugIndexRoute
 }
@@ -198,6 +224,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NgosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/slots/': {
+      id: '/slots/'
+      path: '/slots'
+      fullPath: '/slots/'
+      preLoaderRoute: typeof SlotsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/slots/$id': {
+      id: '/slots/$id'
+      path: '/slots/$id'
+      fullPath: '/slots/$id'
+      preLoaderRoute: typeof SlotsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ngos/$slug/': {
       id: '/ngos/$slug/'
       path: '/ngos/$slug'
@@ -222,7 +262,9 @@ const rootRouteChildren: RootRouteChildren = {
   NgoDashboardRoute: NgoDashboardRoute,
   NgoPortalRoute: NgoPortalRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SlotsIdRoute: SlotsIdRoute,
   NgosIndexRoute: NgosIndexRoute,
+  SlotsIndexRoute: SlotsIndexRoute,
   NgosSlugBookRoute: NgosSlugBookRoute,
   NgosSlugIndexRoute: NgosSlugIndexRoute,
 }

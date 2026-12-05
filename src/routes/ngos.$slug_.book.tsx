@@ -33,7 +33,7 @@ export const Route = createFileRoute("/ngos/$slug_/book")({
         content: "Pick a calendar date and 1–2 hour volunteer time slot in Subang Jaya.",
       },
       { property: "og:title", content: "Pick Your Volunteer Day & Time Slot — Hulur" },
-      { property: "og:description", content: "Book a verified short volunteer shift on Hulur." },
+      { property: "og:description", content: "Book a short volunteer shift (sample NGO listing)." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

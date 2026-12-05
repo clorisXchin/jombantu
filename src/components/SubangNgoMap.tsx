@@ -157,7 +157,7 @@ export function SubangNgoMap({ ngos, selectedSlug, onSelect }: SubangNgoMapProps
       <div className="relative h-[520px] w-full overflow-hidden rounded-xl border border-border bg-card">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,color-mix(in_oklab,var(--primary)_10%,transparent)_1px,transparent_1px)] [background-size:28px_28px]" />
         <div className="absolute top-4 left-4 z-10 rounded-md border border-border bg-background/90 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur">
-          Subang Jaya Coordinate Map · {ngos.length} verified NGOs
+          Subang Jaya Coordinate Map · {ngos.length} sample NGOs (demo)
         </div>
         {ngos.map((ngo) => {
           const leftPct = Math.min(92, Math.max(8, ((ngo.lng - minLng) / (maxLng - minLng)) * 100));

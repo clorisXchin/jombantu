@@ -57,7 +57,7 @@ export const Route = createFileRoute("/ngos/$slug/")({
       {
         name: "description",
         content: loaderData
-          ? `View live item needs and book verified volunteer shifts at ${loaderData.ngoName} in Subang Jaya.`
+          ? `View live item needs and book volunteer shifts at ${loaderData.ngoName} in Subang Jaya.`
           : "Subang Jaya NGO profile and live needs list.",
       },
       {
@@ -66,7 +66,7 @@ export const Route = createFileRoute("/ngos/$slug/")({
       },
       {
         property: "og:description",
-        content: "Live item needs and short verified volunteer slots in Subang Jaya.",
+        content: "Live item needs and short volunteer slots in Subang Jaya (sample listing).",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -146,7 +146,7 @@ function NgoDetailPage() {
             <Badge variant="secondary">{ngo.category}</Badge>
             <Badge variant="outline" className="gap-1 border-primary/40 text-primary">
               <BadgeCheck className="h-3.5 w-3.5" />
-              Verified ROS · {ngo.registrationNo}
+              Demo listing · not verified
             </Badge>
           </div>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">{ngo.name}</h1>

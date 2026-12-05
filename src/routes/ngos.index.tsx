@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { BadgeCheck, Clock, MapPin, Search } from "lucide-react";
+import { Clock, MapPin, Search } from "lucide-react";
+
+import { SampleBadge } from "@/components/SampleBadge";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,13 +17,13 @@ export const Route = createFileRoute("/ngos/")({
       {
         name: "description",
         content:
-          "Browse 20 verified NGOs in Subang Jaya across animal shelters, children's homes, elderly care, food banks, and flood relief.",
+          "Browse 20 sample (demo) NGOs in Subang Jaya across animal shelters, children's homes, elderly care, food banks, and flood relief.",
       },
       { property: "og:title", content: "20 Subang Jaya NGOs — Hulur Directory" },
       {
         property: "og:description",
         content:
-          "Discover verified Subang Jaya NGOs with live needs lists and short 1–2 hour volunteer check-in slots.",
+          "Discover sample (demo) Subang Jaya NGOs with live needs lists and short 1–2 hour volunteer check-in slots.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -55,7 +57,7 @@ function NgosDirectoryPage() {
             Subang Jaya NGO Directory
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            20 verified organizations across SS12–SS19, USJ 1–21, Bandar Sunway, and Putra Heights.
+            20 sample (demo) organizations across SS12–SS19, USJ 1–21, Bandar Sunway, and Putra Heights.
           </p>
         </div>
         <div className="relative w-full md:w-80">
@@ -126,7 +128,7 @@ function NgosDirectoryPage() {
                 <h2 className="text-base font-semibold tracking-tight text-foreground">
                   {ngo.name}
                 </h2>
-                <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <SampleBadge className="mt-0.5" />
               </div>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <MapPin className="h-3.5 w-3.5 text-primary" />
