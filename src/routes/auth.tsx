@@ -22,9 +22,9 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Volunteer Sign In — Hulur" },
-      { name: "description", content: "Sign in to Hulur to book Subang Jaya volunteer shifts and track your verified hours." },
-      { property: "og:title", content: "Volunteer Sign In — Hulur" },
+      { title: "Volunteer Sign In — Jom Bantu" },
+      { name: "description", content: "Sign in to Jom Bantu to book Subang Jaya volunteer shifts and track your verified hours." },
+      { property: "og:title", content: "Volunteer Sign In — Jom Bantu" },
       { property: "og:description", content: "Book short Subang Jaya volunteer slots and pledge live NGO items." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

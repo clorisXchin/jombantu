@@ -28,7 +28,7 @@ describe("Subang Jaya 20 NGOs catalog", () => {
   });
 });
 
-describe("Hulur volunteer & wishlist rules", () => {
+describe("Jom Bantu volunteer & wishlist rules", () => {
   it("maps verified hours to Silver (10h), Gold (25h), and Diamond (50h) tiers", () => {
     expect(getVolunteerBadgeProgress(0).tier).toBe("Starter");
     expect(getVolunteerBadgeProgress(10).tier).toBe("Silver");

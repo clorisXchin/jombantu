@@ -13,13 +13,13 @@ import { NGO_CATEGORIES, SUBANG_NGOS, type NgoCategory } from "@/data/subang-ngo
 export const Route = createFileRoute("/ngos/")({
   head: () => ({
     meta: [
-      { title: "20 Subang Jaya NGOs — Hulur Directory" },
+      { title: "20 Subang Jaya NGOs — Jom Bantu Directory" },
       {
         name: "description",
         content:
           "Browse 20 sample (demo) NGOs in Subang Jaya across animal shelters, children's homes, elderly care, food banks, and flood relief.",
       },
-      { property: "og:title", content: "20 Subang Jaya NGOs — Hulur Directory" },
+      { property: "og:title", content: "20 Subang Jaya NGOs — Jom Bantu Directory" },
       {
         property: "og:description",
         content:

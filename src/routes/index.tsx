@@ -14,13 +14,13 @@ import { useUpcomingSlots } from "@/lib/telegram-slots";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Hulur — Subang Jaya NGO Map & Volunteering" },
+      { title: "Jom Bantu — Subang Jaya NGO Map & Volunteering" },
       {
         name: "description",
         content:
           "Explore 20 sample NGOs across Subang Jaya on an interactive map, book 1–2 hour volunteer slots, and donate exact items needed.",
       },
-      { property: "og:title", content: "Hulur — Subang Jaya NGO Map & Volunteering" },
+      { property: "og:title", content: "Jom Bantu — Subang Jaya NGO Map & Volunteering" },
       {
         property: "og:description",
         content:

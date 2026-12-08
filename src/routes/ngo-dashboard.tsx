@@ -53,13 +53,13 @@ import { buildDonationsCsv } from "@/lib/hulur-domain";
 export const Route = createFileRoute("/ngo-dashboard")({
   head: () => ({
     meta: [
-      { title: "NGO Report Dashboard — Hulur" },
+      { title: "NGO Report Dashboard — Jom Bantu" },
       {
         name: "description",
         content:
           "NGO-only report dashboard for tracking received donations, pledged quantities, volunteer hours, and Claude AI impact reporting.",
       },
-      { property: "og:title", content: "NGO Report Dashboard — Hulur" },
+      { property: "og:title", content: "NGO Report Dashboard — Jom Bantu" },
       {
         property: "og:description",
         content: "Track what and how much your Subang Jaya NGO receives with verified reports.",
@@ -205,7 +205,7 @@ function NgoDashboardPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `hulur-ngo-donations-${activeSlug ?? "all"}.csv`;
+    a.download = `jombantu-ngo-donations-${activeSlug ?? "all"}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Exported donation tracking CSV.");

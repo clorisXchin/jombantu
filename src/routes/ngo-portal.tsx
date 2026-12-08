@@ -28,13 +28,13 @@ const PENDING_NGO_STORAGE_KEY = "hulur_pending_ngo_registration";
 export const Route = createFileRoute("/ngo-portal")({
   head: () => ({
     meta: [
-      { title: "NGO Portal Registration & Sign In — Hulur" },
+      { title: "NGO Portal Registration & Sign In — Jom Bantu" },
       {
         name: "description",
         content:
           "Register your NGO with CLBG/ROS registration ID, PIC details, and official links to access the NGO-only donation and volunteer report dashboard.",
       },
-      { property: "og:title", content: "NGO Portal — Hulur Subang Jaya" },
+      { property: "og:title", content: "NGO Portal — Jom Bantu Subang Jaya" },
       {
         property: "og:description",
         content: "Dedicated NGO coordinator portal for tracking received donations and volunteer hours.",

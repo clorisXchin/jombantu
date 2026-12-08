@@ -36,13 +36,13 @@ import { buildShiftIcs, getVolunteerBadgeProgress } from "@/lib/hulur-domain";
 export const Route = createFileRoute("/calendar")({
   head: () => ({
     meta: [
-      { title: "My Volunteer Calendar — Hulur" },
+      { title: "My Volunteer Calendar — Jom Bantu" },
       {
         name: "description",
         content:
           "Track every Subang Jaya volunteer shift you signed up for, clock in with rotating QR, and download verified certificates.",
       },
-      { property: "og:title", content: "My Volunteer Calendar — Hulur" },
+      { property: "og:title", content: "My Volunteer Calendar — Jom Bantu" },
       {
         property: "og:description",
         content: "View your booked volunteer shifts, verified hours, and digital certificates.",
@@ -156,7 +156,7 @@ function VolunteerCalendarPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `hulur-${booking.ngo_slug}-${booking.shift_date}.ics`;
+    a.download = `jombantu-${booking.ngo_slug}-${booking.shift_date}.ics`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -396,7 +396,7 @@ function VolunteerCalendarPage() {
             <div className="space-y-4">
               <DialogHeader>
                 <DialogTitle>Verified Certificate of Service</DialogTitle>
-                <DialogDescription>Issued via Hulur · Subang Jaya</DialogDescription>
+                <DialogDescription>Issued via Jom Bantu · Subang Jaya</DialogDescription>
               </DialogHeader>
               <div className="rounded-xl border border-primary/40 bg-secondary/40 p-6">
                 <p className="text-[11px] font-medium tracking-[0.2em] text-primary uppercase">

@@ -95,7 +95,7 @@ export const parseWhatsAppNeedsWithClaude = createServerFn({ method: "POST" })
         model: "anthropic/claude-sonnet-5-5",
         max_tokens: 1200,
         system:
-          "You are an operations assistant for Malaysian NGOs on Hulur. Parse informal Bahasa Melayu, English, or Manglish WhatsApp item-need messages into a clean JSON array of structured wishlist items. Return ONLY valid JSON with shape {\"items\": [{\"item_name\": string, \"category\": \"Food\" | \"Nutrition\" | \"Hygiene\" | \"Medical\" | \"Education\" | \"Pet Food\" | \"Disaster Relief\" | \"Essentials\", \"size_or_spec\": string, \"condition\": \"New only\" | \"New or gently used\", \"unit\": string, \"quantity_needed\": integer, \"is_urgent\": boolean}]}. Default hygiene, food, medical, diapers, and underwear to \"New only\". Never wrap in markdown fences.",
+          "You are an operations assistant for Malaysian NGOs on Jom Bantu. Parse informal Bahasa Melayu, English, or Manglish WhatsApp item-need messages into a clean JSON array of structured wishlist items. Return ONLY valid JSON with shape {\"items\": [{\"item_name\": string, \"category\": \"Food\" | \"Nutrition\" | \"Hygiene\" | \"Medical\" | \"Education\" | \"Pet Food\" | \"Disaster Relief\" | \"Essentials\", \"size_or_spec\": string, \"condition\": \"New only\" | \"New or gently used\", \"unit\": string, \"quantity_needed\": integer, \"is_urgent\": boolean}]}. Default hygiene, food, medical, diapers, and underwear to \"New only\". Never wrap in markdown fences.",
         messages: [
           {
             role: "user",

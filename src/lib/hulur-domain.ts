@@ -86,18 +86,18 @@ export function buildShiftIcs(params: {
   const match = params.timeSlot.match(/(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})/);
   const startTime = match ? `${match[1]}${match[2]}00` : "090000";
   const endTime = match ? `${match[3]}${match[4]}00` : "110000";
-  const uid = `hulur-${cleanDate}-${startTime}@hulur.my`;
+  const uid = `jombantu-${cleanDate}-${startTime}@jombantu.my`;
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Hulur Subang Jaya//Volunteer Shift//EN",
+    "PRODID:-//Jom Bantu Subang Jaya//Volunteer Shift//EN",
     "BEGIN:VEVENT",
     `UID:${uid}`,
     `DTSTART:${cleanDate}T${startTime}`,
     `DTEND:${cleanDate}T${endTime}`,
     `SUMMARY:${params.title} — ${params.ngoName}`,
     `LOCATION:${params.location}`,
-    "DESCRIPTION:Booked via Hulur. Scan the coordinator QR code at arrival to log verified hours.",
+    "DESCRIPTION:Booked via Jom Bantu. Scan the coordinator QR code at arrival to log verified hours.",
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");

@@ -66,8 +66,12 @@ export function SubangNgoMap({ ngos, selectedSlug, onSelect }: SubangNgoMapProps
   const [mapFallback, setMapFallback] = useState(false);
 
   useEffect(() => {
-    const apiKey = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY"];
-    const trackingId = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID"] ?? "";
+    // Prefer our own Google Maps key (works on any domain we allow, e.g. Vercel).
+    // Fall back to Lovable's connector key, which Google only accepts on Lovable domains.
+    const ownKey = import.meta.env["VITE_GOOGLE_MAPS_API_KEY"];
+    const apiKey = ownKey || import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY"];
+    // The tracking channel belongs to Lovable's key only.
+    const trackingId = ownKey ? "" : (import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID"] ?? "");
 
     if (!apiKey) {
       setMapFallback(true);

@@ -83,14 +83,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Hulur — Verified Volunteering & Live NGO Needs in Subang Jaya" },
+      { title: "Jom Bantu — Verified Volunteering & Live NGO Needs in Subang Jaya" },
       {
         name: "description",
         content:
           "Discover 20 Subang Jaya NGOs on the map, book short verified volunteer shifts, and track live in-kind donations with AI-assisted NGO reporting.",
       },
-      { name: "author", content: "Hulur" },
-      { property: "og:title", content: "Hulur — Verified Volunteering & Live NGO Needs" },
+      { name: "author", content: "Jom Bantu" },
+      { property: "og:title", content: "Jom Bantu — Verified Volunteering & Live NGO Needs" },
       {
         property: "og:description",
         content:

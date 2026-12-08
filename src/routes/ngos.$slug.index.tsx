@@ -51,8 +51,8 @@ export const Route = createFileRoute("/ngos/$slug/")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.ngoName} (${loaderData.ngoCategory}) — Hulur Subang Jaya`
-          : "NGO Details — Hulur",
+          ? `${loaderData.ngoName} (${loaderData.ngoCategory}) — Jom Bantu Subang Jaya`
+          : "NGO Details — Jom Bantu",
       },
       {
         name: "description",
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/ngos/$slug/")({
       },
       {
         property: "og:title",
-        content: loaderData ? `${loaderData.ngoName} — Hulur` : "NGO Details — Hulur",
+        content: loaderData ? `${loaderData.ngoName} — Jom Bantu` : "NGO Details — Jom Bantu",
       },
       {
         property: "og:description",

@@ -25,14 +25,14 @@ export const Route = createFileRoute("/ngos/$slug_/book")({
     meta: [
       {
         title: loaderData
-          ? `Volunteer Check-In — ${loaderData.ngoName} | Hulur`
-          : "Volunteer Shift Booking — Hulur",
+          ? `Volunteer Check-In — ${loaderData.ngoName} | Jom Bantu`
+          : "Volunteer Shift Booking — Jom Bantu",
       },
       {
         name: "description",
         content: "Pick a calendar date and 1–2 hour volunteer time slot in Subang Jaya.",
       },
-      { property: "og:title", content: "Pick Your Volunteer Day & Time Slot — Hulur" },
+      { property: "og:title", content: "Pick Your Volunteer Day & Time Slot — Jom Bantu" },
       { property: "og:description", content: "Book a short volunteer shift (sample NGO listing)." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -110,7 +110,7 @@ function VolunteerBookSlotPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `hulur-${ngo.slug}-${bookedShift.dateStr}.ics`;
+    a.download = `jombantu-${ngo.slug}-${bookedShift.dateStr}.ics`;
     a.click();
     URL.revokeObjectURL(url);
   };
