@@ -2,7 +2,7 @@ import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Building2 } from "lucide-react";
+import { Building2, MailCheck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AUTH_QUERY_KEY } from "@/hooks/use-auth";
 import { lovable } from "@/integrations/lovable/index";
-import { signInRightAway } from "@/lib/auth-helpers";
+import { completeSignUp } from "@/lib/auth-helpers";
 import { supabase } from "@/integrations/supabase/client";
 import { isSafeRelativeRedirect } from "@/lib/hulur-domain";
 
@@ -44,6 +44,7 @@ function VolunteerAuthPage() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [pendingConfirmEmail, setPendingConfirmEmail] = useState("");
 
   const handleOAuth = async (provider: "lovable") => {
     window.sessionStorage.setItem("hulur_post_auth_next", redirectTarget);
@@ -82,7 +83,12 @@ function VolunteerAuthPage() {
           },
         });
         if (error) throw error;
-        if (!data.session) await signInRightAway(email.trim(), password);
+        const outcome = await completeSignUp(email.trim(), password, Boolean(data.session));
+        if (outcome === "check-email") {
+          setPendingConfirmEmail(email.trim());
+          toast.success("Check your email to confirm your account.");
+          return;
+        }
         await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
         await navigate({ to: redirectTarget });
         return;
@@ -117,7 +123,28 @@ function VolunteerAuthPage() {
           Book short slots, track your calendar, and earn verified hours in Subang Jaya.
         </p>
 
-        {(
+        {pendingConfirmEmail ? (
+          <div className="mt-6 rounded-lg border border-border bg-muted/40 p-5 text-center">
+            <MailCheck className="mx-auto h-8 w-8 text-primary" />
+            <h2 className="mt-3 text-base font-semibold text-foreground">Confirm your email</h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              We sent a confirmation link to{" "}
+              <strong className="text-foreground">{pendingConfirmEmail}</strong>. Click it, then
+              sign in with your email and password.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-4 w-full"
+              onClick={() => {
+                setPendingConfirmEmail("");
+                setMode("signin");
+              }}
+            >
+              Back to sign in
+            </Button>
+          </div>
+        ) : (
           <>
             <div className="mt-6 space-y-2.5">
               <Button

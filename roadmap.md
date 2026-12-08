@@ -20,3 +20,5 @@
 - [ ] Add a mobile app-style bottom navigation and translucent mobile controls
 - [ ] Show two compact NGO cards per row on mobile while retaining three columns on desktop
 - [ ] Verify mobile and desktop layouts in the live preview and run existing tests
+- [x] Enable email & password sign-up and sign-in, with new accounts signed in straight away (no email confirmation step)
+- [x] Verify the live email sign-up and sign-in flow end-to-end in the preview

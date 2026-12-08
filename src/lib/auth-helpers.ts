@@ -50,15 +50,28 @@ export async function registerNgo(input: NgoRegistration) {
   }
 }
 
+/** "signed-in" once the account is usable, "check-email" while it still needs the emailed link. */
+export type SignUpOutcome = "signed-in" | "check-email";
+
 /**
- * After sign-up, log the new account in straight away (no confirmation email step).
- * This only works when "Confirm email" is turned OFF in Lovable Cloud → Users → Auth settings.
+ * Works out whether a just-created account can be used straight away.
+ *
+ * With "Confirm email" ON (the Lovable Cloud default) sign-up returns no session and
+ * signing in fails until the emailed link is clicked, so we report "check-email" and
+ * the page shows a "check your inbox" state instead of an error.
+ * With "Confirm email" OFF the account already has a session and we report "signed-in".
  */
-export async function signInRightAway(email: string, password: string) {
+export async function completeSignUp(
+  email: string,
+  password: string,
+  hasSession: boolean,
+): Promise<SignUpOutcome> {
+  if (hasSession) return "signed-in";
+
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) {
-    throw new Error(
-      "Account created, but we couldn't sign you in yet. Turn off \"Confirm email\" in Lovable Cloud auth settings, then sign in.",
-    );
-  }
+  if (!error) return "signed-in";
+
+  if (/confirm|verif/i.test(error.message)) return "check-email";
+
+  throw new Error("Account created, but we couldn't sign you in. Please sign in with your email and password.");
 }

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Building2, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Building2, CheckCircle2, MailCheck, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -20,7 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { NGO_CATEGORIES, SUBANG_NGOS, type NgoCategory } from "@/data/subang-ngos";
 import { AUTH_QUERY_KEY, useAuth } from "@/hooks/use-auth";
-import { registerNgo, signInRightAway } from "@/lib/auth-helpers";
+import { completeSignUp, registerNgo } from "@/lib/auth-helpers";
 import { supabase } from "@/integrations/supabase/client";
 
 const PENDING_NGO_STORAGE_KEY = "hulur_pending_ngo_registration";
@@ -66,6 +66,7 @@ function NgoPortalPage() {
   const [description, setDescription] = useState("");
   const [officialUrl, setOfficialUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [pendingConfirmEmail, setPendingConfirmEmail] = useState("");
 
   useEffect(() => {
     if (identity.user?.email && !email) {
@@ -152,7 +153,12 @@ function NgoPortalPage() {
         },
       });
       if (error) throw error;
-      if (!data.session) await signInRightAway(email.trim(), regPassword);
+      const outcome = await completeSignUp(email.trim(), regPassword, Boolean(data.session));
+      if (outcome === "check-email") {
+        setPendingConfirmEmail(email.trim());
+        toast.success("Check your email to confirm your account, then sign in to finish registering.");
+        return;
+      }
       await submitNgoRegistrationDetails();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not register NGO account.");
@@ -225,6 +231,30 @@ function NgoPortalPage() {
             </p>
           </div>
         </div>
+
+        {pendingConfirmEmail ? (
+          <div className="mt-6 rounded-lg border border-border bg-muted/40 p-5">
+            <MailCheck className="h-7 w-7 text-primary" />
+            <h2 className="mt-2 text-base font-semibold text-foreground">Confirm your email first</h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              We sent a confirmation link to{" "}
+              <strong className="text-foreground">{pendingConfirmEmail}</strong>. Open it, then use
+              the <strong className="text-foreground">NGO Sign In</strong> tab — your NGO details are
+              saved and we'll finish the registration for you.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-4"
+              onClick={() => {
+                setPendingConfirmEmail("");
+                setTab("login");
+              }}
+            >
+              Go to NGO Sign In
+            </Button>
+          </div>
+        ) : null}
 
         {(
           <Tabs value={tab} onValueChange={(v) => setTab(v as "register" | "login")} className="mt-6">
