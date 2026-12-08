@@ -39,10 +39,6 @@ function ResetPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
-      toast.error("Password must be at least 6 characters.");
-      return;
-    }
     setSubmitting(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });
@@ -65,14 +61,12 @@ function ResetPasswordPage() {
             Open this page using the password recovery link sent to your email.
           </p>
         ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
+          <form noValidate onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
             <div>
               <Label htmlFor="new-password">New Password</Label>
               <Input
                 id="new-password"
                 type="password"
-                required
-                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-1.5"

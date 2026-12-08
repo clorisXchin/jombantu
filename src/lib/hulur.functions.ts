@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { slugifyNgoName } from "@/lib/hulur-domain";
 
 function createServerPublicSupabase() {
   const url = process.env["SUPABASE_URL"];
@@ -48,91 +47,6 @@ export const getPublicWishlistByNgo = createServerFn({ method: "GET" })
       throw new Error(`Could not load live wishlist: ${error.message}`);
     }
     return items ?? [];
-  });
-
-const ngoRegistrationSchema = z.object({
-  ngoName: z.string().trim().min(3, "NGO name must be at least 3 characters").max(120),
-  category: z.string().trim().min(2).max(60),
-  clbgRegistrationId: z
-    .string()
-    .trim()
-    .min(5, "Valid CLBG / ROS registration ID is required")
-    .max(80),
-  picName: z.string().trim().min(2, "Owner / Person-in-Charge name is required").max(100),
-  phone: z.string().trim().min(8, "Valid phone number is required").max(30),
-  email: z.string().trim().email("Valid official email is required"),
-  description: z.string().trim().min(15, "Provide a brief NGO description (15+ chars)").max(1000),
-  officialUrl: z
-    .string()
-    .trim()
-    .url("Provide a valid official website or social link (https://...)")
-    .refine((val) => val.startsWith("https://") || val.startsWith("http://"), {
-      message: "URL must start with https:// or http://",
-    }),
-  existingNgoSlug: z.string().trim().max(120).optional(),
-});
-
-export const registerNgoPortalAccount = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((data: z.input<typeof ngoRegistrationSchema>) =>
-    ngoRegistrationSchema.parse(data),
-  )
-  .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const baseSlug = data.existingNgoSlug?.length
-      ? data.existingNgoSlug
-      : `${slugifyNgoName(data.ngoName)}-${context.userId.slice(0, 6)}`;
-
-    const { data: existingOrg } = await supabaseAdmin
-      .from("ngo_organizations")
-      .select("id, ngo_slug, ngo_name")
-      .eq("owner_user_id", context.userId)
-      .maybeSingle();
-
-    const targetSlug = existingOrg?.ngo_slug ?? baseSlug;
-
-    const { data: org, error: orgError } = await supabaseAdmin
-      .from("ngo_organizations")
-      .upsert(
-        {
-          owner_user_id: context.userId,
-          ngo_slug: targetSlug,
-          ngo_name: data.ngoName,
-          category: data.category,
-          clbg_registration_id: data.clbgRegistrationId,
-          pic_name: data.picName,
-          phone: data.phone,
-          email: data.email,
-          description: data.description,
-          official_url: data.officialUrl,
-          verification_status: "registered",
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "owner_user_id" },
-      )
-      .select("*")
-      .single();
-
-    if (orgError) {
-      throw new Error(`Could not complete NGO registration: ${orgError.message}`);
-    }
-
-    const { error: roleError } = await supabaseAdmin
-      .from("user_roles")
-      .upsert(
-        {
-          user_id: context.userId,
-          role: "ngo",
-          ngo_slug: org.ngo_slug,
-        },
-        { onConflict: "user_id,role" },
-      );
-
-    if (roleError) {
-      throw new Error(`NGO registered, but role activation failed: ${roleError.message}`);
-    }
-
-    return { organization: org };
   });
 
 const parsedItemSchema = z.object({

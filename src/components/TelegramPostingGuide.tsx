@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Send } from "lucide-react";
 
+import { LinkTelegramCard } from "@/components/LinkTelegramCard";
 import { Button } from "@/components/ui/button";
 
 const COMMANDS = [
@@ -46,10 +47,14 @@ export function TelegramPostingGuide({ className }: { className?: string }) {
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
             2
           </span>
-          <span>
-            Ask the Jom Bantu team for your link code, then send{" "}
-            <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">/start CODE</code>.
-          </span>
+          <div className="min-w-0 flex-1 space-y-3">
+            <p>
+              Get your link code below, then send{" "}
+              <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">/start CODE</code> to the bot. Telegram
+              will then post slots for this same NGO.
+            </p>
+            <LinkTelegramCard />
+          </div>
         </li>
         <li className="flex gap-3">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
@@ -77,7 +82,7 @@ export function TelegramPostingGuide({ className }: { className?: string }) {
 
       {/* TODO(Jom Bantu team): replace this placeholder with your real contact details. */}
       <p className="mt-5 rounded-md border border-dashed border-primary/50 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
-        Need a link code? Contact the Jom Bantu team: <strong>[CONTACT DETAILS PLACEHOLDER]</strong>
+        Need help linking Telegram? Contact the Jom Bantu team: <strong>[CONTACT DETAILS PLACEHOLDER]</strong>
       </p>
     </section>
   );

@@ -31,3 +31,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Build output / local backups
+.vercel
+.env.lovable-backup
+.env.*
+!.env.example

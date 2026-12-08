@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { motion } from "framer-motion";
 import { Building2, CheckCircle2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -21,8 +20,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { NGO_CATEGORIES, SUBANG_NGOS, type NgoCategory } from "@/data/subang-ngos";
 import { AUTH_QUERY_KEY, useAuth } from "@/hooks/use-auth";
+import { registerNgo, signInRightAway } from "@/lib/auth-helpers";
 import { supabase } from "@/integrations/supabase/client";
-import { registerNgoPortalAccount } from "@/lib/hulur.functions";
 
 const PENDING_NGO_STORAGE_KEY = "hulur_pending_ngo_registration";
 
@@ -51,7 +50,6 @@ function NgoPortalPage() {
   const { identity } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const registerNgoFn = useServerFn(registerNgoPortalAccount);
 
   const [tab, setTab] = useState<"register" | "login">("register");
   const [loginEmail, setLoginEmail] = useState("");
@@ -68,7 +66,6 @@ function NgoPortalPage() {
   const [description, setDescription] = useState("");
   const [officialUrl, setOfficialUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [awaitingEmailConfirm, setAwaitingEmailConfirm] = useState(false);
 
   useEffect(() => {
     if (identity.user?.email && !email) {
@@ -108,18 +105,16 @@ function NgoPortalPage() {
   };
 
   const submitNgoRegistrationDetails = async () => {
-    await registerNgoFn({
-      data: {
-        ngoName: ngoName.trim(),
-        category,
-        clbgRegistrationId: clbgRegistrationId.trim(),
-        picName: picName.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
-        description: description.trim(),
-        officialUrl: officialUrl.trim(),
-        ...(existingNgoSlug !== "new" ? { existingNgoSlug } : {}),
-      },
+    await registerNgo({
+      ngoName: ngoName.trim(),
+      category,
+      clbgRegistrationId: clbgRegistrationId.trim(),
+      picName: picName.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      description: description.trim(),
+      officialUrl: officialUrl.trim(),
+      ...(existingNgoSlug !== "new" ? { existingNgoSlug } : {}),
     });
     window.sessionStorage.removeItem(PENDING_NGO_STORAGE_KEY);
     await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
@@ -133,10 +128,6 @@ function NgoPortalPage() {
     try {
       if (identity.user) {
         await submitNgoRegistrationDetails();
-        return;
-      }
-      if (regPassword.length < 6) {
-        toast.error("Password must be at least 6 characters.");
         return;
       }
       window.sessionStorage.setItem(
@@ -157,17 +148,12 @@ function NgoPortalPage() {
         email: email.trim(),
         password: regPassword,
         options: {
-          emailRedirectTo: `${window.location.origin}/ngo-portal`,
           data: { full_name: picName.trim() },
         },
       });
       if (error) throw error;
-      if (data.session) {
-        await submitNgoRegistrationDetails();
-      } else {
-        setAwaitingEmailConfirm(true);
-        toast.success("Check your email to confirm your NGO account, then sign in below.");
-      }
+      if (!data.session) await signInRightAway(email.trim(), regPassword);
+      await submitNgoRegistrationDetails();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not register NGO account.");
     } finally {
@@ -240,27 +226,7 @@ function NgoPortalPage() {
           </div>
         </div>
 
-        {awaitingEmailConfirm ? (
-          <div className="mt-6 rounded-lg border border-primary/40 bg-primary/10 p-5">
-            <h2 className="text-base font-semibold text-foreground">Confirm your official email</h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              We sent a verification link to <strong className="text-foreground">{email}</strong>.
-              Click the link, then return here to complete your NGO activation and unlock the report
-              dashboard.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-4"
-              onClick={() => {
-                setAwaitingEmailConfirm(false);
-                setTab("login");
-              }}
-            >
-              Go to NGO Sign In
-            </Button>
-          </div>
-        ) : (
+        {(
           <Tabs value={tab} onValueChange={(v) => setTab(v as "register" | "login")} className="mt-6">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="register">Register NGO Account</TabsTrigger>
@@ -268,7 +234,7 @@ function NgoPortalPage() {
             </TabsList>
 
             <TabsContent value="register" className="mt-6">
-              <form onSubmit={(e) => void handleNgoRegister(e)} className="space-y-4">
+              <form noValidate onSubmit={(e) => void handleNgoRegister(e)} className="space-y-4">
                 <div>
                   <Label htmlFor="ngo-link-existing">Link to Subang Jaya listing (optional)</Label>
                   <Select value={existingNgoSlug} onValueChange={handleExistingNgoPick}>
@@ -288,10 +254,9 @@ function NgoPortalPage() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="ngo-name">NGO Name *</Label>
+                    <Label htmlFor="ngo-name">NGO Name</Label>
                     <Input
                       id="ngo-name"
-                      required
                       value={ngoName}
                       onChange={(e) => setNgoName(e.target.value)}
                       placeholder="e.g., Rumah Seri Kasih Subang"
@@ -299,10 +264,9 @@ function NgoPortalPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="ngo-clbg">CLBG / ROS Registration ID *</Label>
+                    <Label htmlFor="ngo-clbg">CLBG / ROS Registration ID</Label>
                     <Input
                       id="ngo-clbg"
-                      required
                       value={clbgRegistrationId}
                       onChange={(e) => setClbgRegistrationId(e.target.value)}
                       placeholder="e.g., 201801012345 (CLBG) or PPM-..."
@@ -313,10 +277,9 @@ function NgoPortalPage() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="ngo-pic">Owner / Person-in-Charge Name *</Label>
+                    <Label htmlFor="ngo-pic">Owner / Person-in-Charge Name</Label>
                     <Input
                       id="ngo-pic"
-                      required
                       value={picName}
                       onChange={(e) => setPicName(e.target.value)}
                       placeholder="Full name of PIC"
@@ -324,11 +287,10 @@ function NgoPortalPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="ngo-phone">Phone Number *</Label>
+                    <Label htmlFor="ngo-phone">Phone Number</Label>
                     <Input
                       id="ngo-phone"
                       type="tel"
-                      required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+60 12-345 6789"
@@ -339,7 +301,7 @@ function NgoPortalPage() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="ngo-category">Category *</Label>
+                    <Label htmlFor="ngo-category">Category</Label>
                     <Select
                       value={category}
                       onValueChange={(v) => setCategory(v as NgoCategory)}
@@ -357,11 +319,10 @@ function NgoPortalPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label htmlFor="ngo-url">Official Website / Social Link *</Label>
+                    <Label htmlFor="ngo-url">Official Website / Social Link</Label>
                     <Input
                       id="ngo-url"
                       type="url"
-                      required
                       value={officialUrl}
                       onChange={(e) => setOfficialUrl(e.target.value)}
                       placeholder="https://yourngo.org.my"
@@ -371,10 +332,9 @@ function NgoPortalPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="ngo-desc">NGO Description *</Label>
+                  <Label htmlFor="ngo-desc">NGO Description</Label>
                   <Textarea
                     id="ngo-desc"
-                    required
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Briefly describe your beneficiaries, Subang Jaya location, and ongoing needs..."
@@ -384,11 +344,10 @@ function NgoPortalPage() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="ngo-email">Official Email *</Label>
+                    <Label htmlFor="ngo-email">Official Email</Label>
                     <Input
                       id="ngo-email"
                       type="email"
-                      required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="coordinator@ngo.org.my"
@@ -397,15 +356,13 @@ function NgoPortalPage() {
                   </div>
                   {!identity.user && (
                     <div>
-                      <Label htmlFor="ngo-password">Account Password *</Label>
+                      <Label htmlFor="ngo-password">Account Password</Label>
                       <Input
                         id="ngo-password"
                         type="password"
-                        required
-                        minLength={6}
                         value={regPassword}
                         onChange={(e) => setRegPassword(e.target.value)}
-                        placeholder="Min 6 characters"
+                        placeholder="Choose a password"
                         className="mt-1.5"
                       />
                     </div>
@@ -424,13 +381,12 @@ function NgoPortalPage() {
             </TabsContent>
 
             <TabsContent value="login" className="mt-6">
-              <form onSubmit={(e) => void handleNgoLogin(e)} className="space-y-4">
+              <form noValidate onSubmit={(e) => void handleNgoLogin(e)} className="space-y-4">
                 <div>
                   <Label htmlFor="ngo-login-email">NGO Official Email</Label>
                   <Input
                     id="ngo-login-email"
                     type="email"
-                    required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="coordinator@ngo.org.my"
@@ -442,7 +398,6 @@ function NgoPortalPage() {
                   <Input
                     id="ngo-login-password"
                     type="password"
-                    required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     className="mt-1.5"

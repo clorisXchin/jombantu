@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SUBANG_NGOS } from "@/data/subang-ngos";
+import { TelegramPostingGuide } from "@/components/TelegramPostingGuide";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { buildDonationsCsv } from "@/lib/hulur-domain";
@@ -565,6 +566,8 @@ function NgoDashboardPage() {
           />
         </TabsContent>
       </Tabs>
+
+      <TelegramPostingGuide className="mt-10" />
     </section>
   );
 }

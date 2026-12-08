@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AUTH_QUERY_KEY } from "@/hooks/use-auth";
 import { lovable } from "@/integrations/lovable/index";
+import { signInRightAway } from "@/lib/auth-helpers";
 import { supabase } from "@/integrations/supabase/client";
 import { isSafeRelativeRedirect } from "@/lib/hulur-domain";
 
@@ -43,7 +44,6 @@ function VolunteerAuthPage() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [confirmSent, setConfirmSent] = useState(false);
 
   const handleOAuth = async (provider: "google" | "lovable") => {
     window.sessionStorage.setItem("hulur_post_auth_next", redirectTarget);
@@ -78,17 +78,13 @@ function VolunteerAuthPage() {
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: window.location.origin,
             data: { full_name: displayName.trim() },
           },
         });
         if (error) throw error;
-        if (data.session) {
-          await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
-          await navigate({ to: redirectTarget });
-        } else {
-          setConfirmSent(true);
-        }
+        if (!data.session) await signInRightAway(email.trim(), password);
+        await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+        await navigate({ to: redirectTarget });
         return;
       }
 
@@ -121,12 +117,7 @@ function VolunteerAuthPage() {
           Book short slots, track your calendar, and earn verified hours in Subang Jaya.
         </p>
 
-        {confirmSent ? (
-          <div className="mt-6 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm text-foreground">
-            Check your email (<span className="font-medium">{email}</span>) and click the
-            confirmation link to activate your volunteer account.
-          </div>
-        ) : (
+        {(
           <>
             <div className="mt-6 space-y-2.5">
               <Button
@@ -180,13 +171,12 @@ function VolunteerAuthPage() {
             </div>
 
             {mode === "forgot" ? (
-              <form onSubmit={(e) => void handleEmailSubmit(e)} className="space-y-4">
+              <form noValidate onSubmit={(e) => void handleEmailSubmit(e)} className="space-y-4">
                 <div>
                   <Label htmlFor="reset-email">Account Email</Label>
                   <Input
                     id="reset-email"
                     type="email"
-                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="mt-1.5"
@@ -210,13 +200,12 @@ function VolunteerAuthPage() {
                   <TabsTrigger value="signup">Create Account</TabsTrigger>
                 </TabsList>
                 <TabsContent value="signin" className="mt-4">
-                  <form onSubmit={(e) => void handleEmailSubmit(e)} className="space-y-3.5">
+                  <form noValidate onSubmit={(e) => void handleEmailSubmit(e)} className="space-y-3.5">
                     <div>
                       <Label htmlFor="signin-email">Email</Label>
                       <Input
                         id="signin-email"
                         type="email"
-                        required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="mt-1.5"
@@ -227,7 +216,6 @@ function VolunteerAuthPage() {
                       <Input
                         id="signin-password"
                         type="password"
-                        required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="mt-1.5"
@@ -246,12 +234,11 @@ function VolunteerAuthPage() {
                   </form>
                 </TabsContent>
                 <TabsContent value="signup" className="mt-4">
-                  <form onSubmit={(e) => void handleEmailSubmit(e)} className="space-y-3.5">
+                  <form noValidate onSubmit={(e) => void handleEmailSubmit(e)} className="space-y-3.5">
                     <div>
                       <Label htmlFor="signup-name">Full Name</Label>
                       <Input
                         id="signup-name"
-                        required
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
                         placeholder="Aiman Hakim"
@@ -263,7 +250,6 @@ function VolunteerAuthPage() {
                       <Input
                         id="signup-email"
                         type="email"
-                        required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="mt-1.5"
@@ -274,8 +260,6 @@ function VolunteerAuthPage() {
                       <Input
                         id="signup-password"
                         type="password"
-                        required
-                        minLength={6}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="mt-1.5"
