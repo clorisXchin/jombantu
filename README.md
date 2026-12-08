@@ -12,7 +12,7 @@ It has two parts:
 |---|---|
 | 🌐 Live website | https://jombantu.vercel.app |
 | 🤖 Telegram bot | https://t.me/JomBantu_bot |
-| 🎬 2-min demo video | _add link_ |
+| 🎬 2-min demo video |https://youtu.be/jp-TH56CZKw|
 
 Built for the **ILMUcode Jom Bina hackathon** (YTL AI Labs), 1–8 Dec 2026.
 
@@ -213,4 +213,4 @@ src/
 
 ---
 
-_Team: add names_ · Made in Malaysia for the ILMUcode Jom Bina hackathon.
+_Team: CloKei the explorers · Made in Malaysia for the ILMUcode Jom Bina hackathon.
