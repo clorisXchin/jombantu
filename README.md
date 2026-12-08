@@ -10,7 +10,7 @@ It has two parts:
 
 | | Link |
 |---|---|
-| 🌐 Live website | https://jombantu.lovable.app |
+| 🌐 Live website | https://jombantu.vercel.app |
 | 🤖 Telegram bot | https://t.me/JomBantu_bot |
 | 🎬 2-min demo video | _add link_ |
 
@@ -110,6 +110,8 @@ An NGO that is still pending can link its Telegram account, but can't post until
 |---|---|
 | Website | React + TypeScript, TanStack Start/Router, Vite, Tailwind CSS, shadcn/ui, Framer Motion |
 | Built with | [Lovable](https://lovable.dev), then edited in VS Code with Claude Code |
+| Hosting | [Vercel](https://vercel.com), auto-deploys from the `main` branch on GitHub |
+| Map | Leaflet + OpenStreetMap (free, no API key) |
 | Website data & login | Lovable Cloud (Supabase) |
 | Bot + volunteer slots data | Supabase (Postgres with Row Level Security, Edge Functions on Deno) |
 | Bot | Telegram Bot API (webhook) |
@@ -124,7 +126,7 @@ flowchart TB
     end
     BOT -- webhook + secret token --> EF["Supabase Edge Function<br/>telegram-webhook"]
     EF --> DB[("Jom Bantu Supabase<br/>ngos · listings · bookings · link_codes")]
-    WEB["Website<br/>jombantu.lovable.app"] -- "read published slots<br/>insert bookings (publishable key + RLS)" --> DB
+    WEB["Website<br/>jombantu.vercel.app"] -- "read published slots<br/>insert bookings (publishable key + RLS)" --> DB
     WEB --> LC[("Lovable Cloud<br/>login · calendar · wishlist · NGO portal")]
 ```
 
