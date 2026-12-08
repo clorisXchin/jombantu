@@ -1,56 +1,23 @@
 import { useEffect, useRef, useState } from "react";
+import type { CircleMarker, Map as LeafletMap } from "leaflet";
 import { MapPin } from "lucide-react";
 
 import { SUBANG_JAYA_CENTER, type SubangNgo } from "@/data/subang-ngos";
 
-interface GoogleMapsLike {
-  Map: new (
-    el: HTMLElement,
-    opts: {
-      center: { lat: number; lng: number };
-      zoom: number;
-      clickableIcons: boolean;
-      disableDefaultUI: boolean;
-      zoomControl: boolean;
-      styles: Array<Record<string, unknown>>;
-    },
-  ) => { panTo: (pos: { lat: number; lng: number }) => void; setZoom: (z: number) => void };
-  Marker: new (opts: {
-    position: { lat: number; lng: number };
-    map: unknown;
-    title: string;
-    icon?: {
-      path: number;
-      scale: number;
-      fillColor: string;
-      fillOpacity: number;
-      strokeColor: string;
-      strokeWeight: number;
-    };
-  }) => {
-    setMap: (map: unknown) => void;
-    addListener: (event: string, fn: () => void) => void;
-  };
-  SymbolPath: { CIRCLE: number };
-}
+// Free map: Leaflet + OpenStreetMap's standard tiles.
+// No API key or billing account needed, and it works on any domain (Vercel, Lovable, localhost).
+// OSM's tile policy allows light use like this demo, with the attribution below kept visible:
+// https://operations.osmfoundation.org/policies/tiles/
+type LeafletModule = typeof import("leaflet");
 
-declare global {
-  interface Window {
-    google?: { maps?: GoogleMapsLike };
-    __hulurInitGoogleMaps?: () => void;
-    gm_authFailure?: () => void;
-  }
-}
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-const DARK_MAP_STYLES: Array<Record<string, unknown>> = [
-  { elementType: "geometry", stylers: [{ color: "#11151d" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#8c96a8" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#0b0e14" }] },
-  { featureType: "poi", stylers: [{ visibility: "off" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#1d2432" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#273347" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#0c121e" }] },
-];
+// Earth-tone pin colours matching the site theme (--primary / --muted-foreground / --card).
+const PIN_SELECTED = "#b4532f";
+const PIN_DEFAULT = "#7d6a58";
+const PIN_STROKE = "#fffaf2";
 
 interface SubangNgoMapProps {
   ngos: readonly SubangNgo[];
@@ -60,98 +27,90 @@ interface SubangNgoMapProps {
 
 export function SubangNgoMap({ ngos, selectedSlug, onSelect }: SubangNgoMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<InstanceType<GoogleMapsLike["Map"]> | null>(null);
-  const markersRef = useRef<Array<InstanceType<GoogleMapsLike["Marker"]>>>([]);
+  const leafletRef = useRef<LeafletModule | null>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const markersRef = useRef<CircleMarker[]>([]);
+  const onSelectRef = useRef(onSelect);
   const [mapReady, setMapReady] = useState(false);
   const [mapFallback, setMapFallback] = useState(false);
 
   useEffect(() => {
-    // Prefer our own Google Maps key (works on any domain we allow, e.g. Vercel).
-    // Fall back to Lovable's connector key, which Google only accepts on Lovable domains.
-    const ownKey = import.meta.env["VITE_GOOGLE_MAPS_API_KEY"];
-    const apiKey = ownKey || import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY"];
-    // The tracking channel belongs to Lovable's key only.
-    const trackingId = ownKey ? "" : (import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID"] ?? "");
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
 
-    if (!apiKey) {
-      setMapFallback(true);
-      return;
-    }
+  // Leaflet touches `window` when imported, so load it only in the browser.
+  useEffect(() => {
+    let cancelled = false;
 
-    window.gm_authFailure = () => {
-      setMapFallback(true);
-    };
+    Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")])
+      .then(([mod]) => {
+        if (cancelled || !containerRef.current || mapRef.current) return;
+        const L = ((mod as { default?: LeafletModule }).default ?? mod) as LeafletModule;
+        leafletRef.current = L;
 
-    const initMap = () => {
-      const maps = window.google?.maps;
-      if (!maps || !containerRef.current) return;
-      if (!mapRef.current) {
-        mapRef.current = new maps.Map(containerRef.current, {
-          center: SUBANG_JAYA_CENTER,
+        const map = L.map(containerRef.current, {
+          center: [SUBANG_JAYA_CENTER.lat, SUBANG_JAYA_CENTER.lng],
           zoom: 13,
-          clickableIcons: false,
-          disableDefaultUI: true,
           zoomControl: true,
-          styles: DARK_MAP_STYLES,
+          // Don't hijack page scrolling; zoom with the +/- buttons, pinch or double-click.
+          scrollWheelZoom: false,
         });
-      }
-      setMapReady(true);
+        L.tileLayer(TILE_URL, {
+          maxZoom: 19,
+          attribution: TILE_ATTRIBUTION,
+        }).addTo(map);
+
+        mapRef.current = map;
+        setMapReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setMapFallback(true);
+      });
+
+    return () => {
+      cancelled = true;
+      mapRef.current?.remove();
+      mapRef.current = null;
+      markersRef.current = [];
     };
-
-    if (window.google?.maps?.Map) {
-      initMap();
-      return;
-    }
-
-    window.__hulurInitGoogleMaps = initMap;
-    const existingScript = document.getElementById("hulur-google-maps-js");
-    if (!existingScript) {
-      const script = document.createElement("script");
-      script.id = "hulur-google-maps-js";
-      script.async = true;
-      script.defer = true;
-      const channelParam = trackingId ? `&channel=${encodeURIComponent(trackingId)}` : "";
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&loading=async&callback=__hulurInitGoogleMaps${channelParam}`;
-      script.onerror = () => setMapFallback(true);
-      document.head.appendChild(script);
-    }
   }, []);
 
   useEffect(() => {
-    const maps = window.google?.maps;
+    const L = leafletRef.current;
     const map = mapRef.current;
-    if (!mapReady || !maps || !map) return;
+    if (!mapReady || !L || !map) return;
 
-    markersRef.current.forEach((m) => m.setMap(null));
+    markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
     for (const ngo of ngos) {
       const isSelected = ngo.slug === selectedSlug;
-      const marker = new maps.Marker({
-        position: { lat: ngo.lat, lng: ngo.lng },
-        map,
-        title: `${ngo.name} (${ngo.category})`,
-        icon: {
-          path: maps.SymbolPath.CIRCLE,
-          scale: isSelected ? 10 : 7,
-          fillColor: isSelected ? "#3b82f6" : "#94a3b8",
-          fillOpacity: 1,
-          strokeColor: "#0b0e14",
-          strokeWeight: 2,
-        },
-      });
-      marker.addListener("click", () => onSelect(ngo));
+      const label = document.createElement("span");
+      label.textContent = `${ngo.name} (${ngo.category})`;
+
+      const marker = L.circleMarker([ngo.lat, ngo.lng], {
+        radius: isSelected ? 10 : 7,
+        color: PIN_STROKE,
+        weight: 2,
+        fillColor: isSelected ? PIN_SELECTED : PIN_DEFAULT,
+        fillOpacity: 1,
+      })
+        .bindTooltip(label, { direction: "top", offset: [0, -8] })
+        .on("click", () => onSelectRef.current(ngo))
+        .addTo(map);
+
+      if (isSelected) marker.bringToFront();
       markersRef.current.push(marker);
     }
 
     const selected = ngos.find((n) => n.slug === selectedSlug);
     if (selected) {
-      map.panTo({ lat: selected.lat, lng: selected.lng });
+      map.panTo([selected.lat, selected.lng]);
     }
-  }, [mapReady, ngos, selectedSlug, onSelect]);
+  }, [mapReady, ngos, selectedSlug]);
 
   if (mapFallback) {
-    // Clean interactive coordinate radar fallback if Maps key cannot load on current origin
+    // Clean interactive coordinate radar fallback if the map library cannot load
     const minLat = 2.99;
     const maxLat = 3.085;
     const minLng = 101.56;
@@ -180,7 +139,9 @@ export function SubangNgoMap({ ngos, selectedSlug, onSelect }: SubangNgoMapProps
             >
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-background shadow-md ${
-                  active ? "bg-primary text-primary-foreground shadow-accent" : "bg-secondary text-foreground"
+                  active
+                    ? "bg-primary text-primary-foreground shadow-accent"
+                    : "bg-secondary text-foreground"
                 }`}
               >
                 <MapPin className="h-3.5 w-3.5" />
@@ -193,10 +154,12 @@ export function SubangNgoMap({ ngos, selectedSlug, onSelect }: SubangNgoMapProps
   }
 
   return (
-    <div className="relative h-[520px] w-full overflow-hidden rounded-xl border border-border bg-card">
-      <div ref={containerRef} className="h-full w-full" />
+    // `isolate` keeps Leaflet's internal z-indexes below the sticky navbar.
+    // The tile filter softens OSM's bright colours toward the site's earth tones.
+    <div className="relative isolate h-[520px] w-full overflow-hidden rounded-xl border border-border bg-card [&_.leaflet-tile-pane]:[filter:grayscale(0.6)_sepia(0.15)_brightness(1.03)]">
+      <div ref={containerRef} className="h-full w-full bg-card" />
       {!mapReady && (
-        <div className="absolute inset-0 flex items-center justify-center bg-card/85 text-sm text-muted-foreground">
+        <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-card/85 text-sm text-muted-foreground">
           Loading Subang Jaya map…
         </div>
       )}
